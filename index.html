@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#faf7fb">
+<title>AuroRUA — A generalist robot-use agent</title>
+<meta name="description" content="How complementary tools and reflective fine-tuning help a robot-use agent transfer from a simulated arm to real robots.">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="mark.svg">
+<script defer src="turns.js"></script>
+<script defer src="site.js"></script>
+<script defer src="slides.js"></script>
+<script defer src="flow.js"></script>
+<script defer src="pose.js"></script>
+</head>
+<body>
+<a class="skip" href="#overview">Skip navigation</a>
+<div id="top"><section class="cover" aria-label="AuroRUA introduction">
+<video src="media/handoff.mp4" poster="media/handoff.jpg" playsinline preload="metadata" muted loop aria-label="The left arm sets down the yogurt so the right arm can pick it up."></video>
+<div class="cover-copy">
+<div class="wordmark">AuroRUA</div>
+<p>A generalist robot-use agent built with a <span style="white-space:nowrap">well-designed</span> harness and effective <span style="white-space:nowrap">self-training.</span></p>
+<div class="affiliations">
+<a href="https://www.ntu.edu.sg/s-lab" target="_blank" rel="noopener noreferrer"><span class="ntu"><img src="media/ntu.png" alt="Nanyang Technological University Singapore"><img src="media/ntu.png" alt=""></span><span>S-Lab</span></a>
+<a href="https://www.acerobotics.com/en/" target="_blank" rel="noopener noreferrer"><img src="media/ace.svg" alt="ACE Robotics"></a>
+</div>
+</div>
+<a href="#overview" class="enter">Explore <span></span></a><button class="toggle" aria-label="Play cover"></button>
+</section></div>
+<div id="shell">
+<header>
+<a class="brand" href="#top"><img src="mark.svg" alt="">AuroRUA</a>
+<button id="menu" aria-controls="nav" aria-expanded="false">Contents <span>+</span></button>
+<nav id="nav" aria-label="Contents">
+<a href="#overview" aria-current="location">Overview</a>
+<a href="#robots">Real-world robots</a>
+<a class="sub real" href="#bimanual">Bimanual tasks</a>
+<a class="sub real" href="#single">Single-arm tasks</a>
+<a href="#method">Methodology</a>
+<a href="#reft" class="sub methodology">ReF²T</a>
+<a href="#harness" class="sub methodology">Harness</a>
+<a href="#performance">Performance</a>
+</nav>
+</header>
+<main>
+<section id="overview">
+<h1><img src="mark.svg" alt="">AuroRUA</h1>
+<p class="statement">A generalist robot-use agent built with a <a href="#harness"><span style="white-space:nowrap">well-designed</span> harness</a> and <a href="#reft">effective <span style="white-space:nowrap">self-training.</span></a></p>
+<div class="screen" id="hero">
+<div class="picture">
+<video playsinline muted loop preload="metadata" poster="media/explainer.jpg" src="media/explainer.mp4" aria-label="Two Piper arms pass a yogurt cup across the table into a box" aria-describedby="handoff-description"></video>
+<input class="seek" type="range" min="0" max="1000" value="0" aria-label="Seek in video">
+</div>
+<p class="mobile-caption" aria-live="off"></p>
+<div class="controls">
+<button class="toggle" aria-label="Play"></button><span class="time"></span>
+<div class="jumps" aria-label="Video chapters">
+<button data-at="0">Grasp</button><button data-at="4.9">Reach</button><button data-at="11.8">Handoff</button><button data-at="15.5">Clear path</button><button data-at="21.8">Place</button>
+</div>
+<button id="watch"><svg viewBox="0 0 20 20"><path fill="currentColor" d="M5 3L17 10L5 17Z"/></svg>Full film <span>0:57</span></button>
+<button class="expand" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M3 9V3H9 M15 3H21V9 M21 15V21H15 M9 21H3V15" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+</div>
+</div>
+</section>
+<section id="robots" class="chapter">
+<h2>Generalizing to real-world robots</h2>
+<p class="intro">AuroRUA was trained with one simulated Franka arm. On real AgileX Piper robots, the same agent controls one arm or coordinates two.</p>
+<article id="bimanual" class="reveal">
+<h3>Bimanual tasks</h3>
+<div class="duo">
+<figure><div class="mini" data-clip="handoff" data-label="Passing the yogurt cup"></div><figcaption><strong id="handoff-description">Pass the yogurt</strong>Neither arm can reach both objects. The left arm sets the cup down and clears the way for the right.</figcaption></figure>
+<figure><div class="mini" data-clip="lift" data-label="Lifting a basket with two arms"></div><figcaption><strong>Lift the basket</strong>The arms grasp opposite sides of the loaded basket and lift it together.</figcaption></figure>
+</div>
+</article>
+<article id="single" class="reveal">
+<h3>Single-arm tasks</h3>
+<p id="task-detail"></p>
+<div id="examples"><div class="mini"></div>
+<div class="log"><div class="log-title"><span>Tool calls &amp; rationale</span><span id="call-number"></span></div><div id="calls" aria-label="All turns and rationales"></div></div></div>
+<div class="single-controls rail">
+<input class="seek" id="single-progress" type="range" aria-label="Seek by frame" min="0" max="1" value="0">
+<select id="single-speed" aria-label="Single-arm replay speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+<button id="first-motion">First move ↗</button></div>
+<div class="tasks" aria-label="Choose a single-arm task"></div>
+<p class="small">Select a turn to pause on its first frame. The teal trail estimates gripper motion. This replay speeds up movements and holds observations during tool calls. “Note” marks an explanation added where the log had none.</p>
+</article>
+</section>
+<section id="method" class="chapter">
+<h2>Methodology</h2>
+<article id="reft" class="reveal">
+<h3>Reflective fine-tuning <span>· ReF²T</span></h3>
+<div class="sequence">
+<p class="flow-caption" id="flow-caption"></p>
+<div class="figure-window"><canvas id="flow" aria-describedby="flow-caption" width="3000" height="828" role="img" aria-label="A failed rollout yields simulator states, tool calls and video frames. A trained or off-the-shelf audit agent locates the error at turn 8 and suggests a correction. Three replays start from that turn. Only successful replays are used for training, with the reflection removed."></canvas></div>
+<div class="rail">
+<button class="toggle"></button>
+<button class="prev" aria-label="Previous step" title="Previous step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+<button class="next" aria-label="Next step" title="Next step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+<input type="range" min="0" max="3200" value="0" class="seek" id="scrub" aria-label="Seek through Figure 2"><span class="clock"></span><button class="speed" aria-label="Playback speed">1×</button><button class="zoom" aria-label="Magnify Figure 2" title="Magnify Figure 2" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.75"/><path d="M15 15l6 6M7 10h6"/><path class="plus" d="M10 7v6"/></svg></button><button class="enlarge" aria-label="Full screen animation"></button></div>
+</div>
+</article>
+<article id="harness">
+<h3>Harness <span>· Complementary toolset</span></h3>
+<p class="intro">The harness gives the agent several ways to sense and act. We randomly hide some tools when collecting demonstrations so the teacher explores alternatives. The clips below replay selected camera observations.</p>
+<section class="module reveal" id="perception">
+<h4>Perception</h4><p>One pixel, a region or an object mask can guide the same gripper.</p>
+<div class="sense"><video playsinline muted preload="none" aria-label="Perception tool demonstration"></video><div class="rail"><button class="toggle"></button><input class="seek" type="range" min="0" max="1000" value="0" aria-label="Seek perception example"><span class="clock"></span><button class="speed" aria-label="Playback speed">1×</button><button class="enlarge" aria-label="Full screen demonstration"></button></div></div>
+<div id="sensor-buttons" aria-label="Perception tools"></div><p class="sense-note"></p>
+</section>
+<div id="rows"></div>
+<section id="orientation" class="module reveal">
+<h4>Reading the gripper pose</h4>
+<p>At turn 19, the robot checks why the block is still short of the basket. The gripper points forward and down, about 30° from vertical.</p>
+<div class="pose-layout">
+<div class="space"><canvas width="1000" height="760" aria-label="Rotating gripper with base X, Y and Z axes, downward reference and approach direction"></canvas><button class="toggle"></button></div>
+<div class="pose-notes"><code>describe_pose()</code><div class="readout"></div>
+<p class="pose-caption"></p>
+<label for="angle">Tilt from vertical</label><input type="range" min="0" max="60" value="30" step="0.1" id="angle">
+<div class="pose-btns"><button id="measured">Recorded pose</button><button id="down">Point down</button></div>
+</div>
+</div><p class="small">Only the recorded pose comes from the log. The rotation illustrates how the approach axis changes. The tool reads the pose without moving the arm.</p>
+</section>
+</article>
+</section>
+<section id="performance" class="chapter">
+<h2>Performance</h2>
+<div id="bench" aria-label="Choose benchmark"></div>
+<div class="chart" aria-live="polite"><div class="axis">Task success rate</div><div id="bars"></div><p class="small" id="note"></p></div>
+<footer><a class="brand" href="#top"><img src="mark.svg" width="34" height="30" alt="">AuroRUA</a><a href="#top">Back to top</a></footer>
+</section>
+</main>
+</div>
+<dialog id="viewer"><div><button id="close" aria-label="Close">×</button></div></dialog>
+</body></html>
