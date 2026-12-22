@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="none">
+ <style>
+  @media (max-aspect-ratio: 5/4) {
+   #meadow { transform: translate(-360px,-10px) scale(1.45,1) }
+  }
+ </style>
+ <defs>
+  <linearGradient id="sky" x2="0" y2="1">
+   <stop stop-color="#101531"/><stop offset=".36" stop-color="#2b315f"/>
+   <stop offset=".67" stop-color="#6e69a2"/><stop offset=".87" stop-color="#c09fc2"/><stop offset="1" stop-color="#ffcfb5"/>
+  </linearGradient>
+  <radialGradient id="peach"><stop stop-color="#fff1ce"/><stop offset="1" stop-color="#ffc4b4" stop-opacity="0"/></radialGradient>
+  <radialGradient id="mint"><stop stop-color="#56eed0" stop-opacity=".52"/><stop offset="1" stop-color="#26baba" stop-opacity="0"/></radialGradient>
+  <radialGradient id="lilac"><stop stop-color="#fa9cdd" stop-opacity=".56"/><stop offset="1" stop-color="#c881ff" stop-opacity="0"/></radialGradient>
+  <linearGradient id="ridge"><stop stop-color="#626799"/><stop offset=".52" stop-color="#a894bd"/><stop offset="1" stop-color="#7069a1"/></linearGradient>
+  <linearGradient id="shore"><stop stop-color="#294764"/><stop offset=".5" stop-color="#807aa4"/><stop offset="1" stop-color="#443e70"/></linearGradient>
+  <linearGradient id="water" x2="0" y2="1">
+   <stop stop-color="#f8cfcb"/><stop offset=".14" stop-color="#a7a4c7"/><stop offset=".48" stop-color="#536799"/><stop offset="1" stop-color="#333561"/>
+  </linearGradient>
+  <linearGradient id="grass" x2=".05" y2="1">
+   <stop stop-color="#599f96"/><stop offset=".38" stop-color="#346775"/><stop offset="1" stop-color="#192845"/>
+  </linearGradient>
+  <linearGradient id="bank"><stop stop-color="#255868"/><stop offset=".43" stop-color="#477d84"/><stop offset="1" stop-color="#474e75"/></linearGradient>
+  <linearGradient id="rim"><stop stop-color="#7ae3ca"/><stop offset=".48" stop-color="#b4eed1"/><stop offset="1" stop-color="#edb5db"/></linearGradient>
+  <path id="spark" d="M0 -7L1 -1L5 0L1 1L0 7L-1 1L-5 0L-1 -1Z"/>
+  <g id="fir">
+   <path d="M-13 0L0 -61L13 0L0 6Z"/>
+   <path fill="#bce8e7" opacity=".22" d="M0 -61L13 0L0 6Z"/>
+  </g>
+  <g id="grove">
+   <use href="#fir" transform="scale(.47)"/>
+   <use href="#fir" transform="translate(15 -3) scale(.77)"/>
+   <use href="#fir" transform="translate(33) scale(.54)"/>
+   <use href="#fir" transform="translate(46 2) scale(.38)"/>
+   <use href="#fir" transform="translate(57 2) scale(.57)"/>
+   <use href="#fir" transform="translate(70 2) scale(.31)"/>
+  </g>
+  <g id="forests">
+   <path fill="url(#shore)" d="M0 587L138 631L198 650L276 662L360 681L405 695L481 704H0ZM1600 586L1476 630L1394 640L1280 679L1211 695L1110 704H1600Z"/>
+   <g fill="#364f70">
+    <use href="#grove" transform="translate(143 649) scale(1.2)"/>
+    <use href="#grove" transform="translate(237 666) scale(.83)"/>
+    <use href="#grove" transform="translate(296 675) scale(.7)"/>
+    <use href="#grove" transform="translate(346 685) scale(.49)"/>
+    <use href="#grove" transform="translate(390 696) scale(.38)"/>
+   </g>
+   <g fill="#484b78" transform="translate(1600) scale(-1 1)">
+    <use href="#grove" transform="translate(140 644) scale(1.3)"/>
+    <use href="#grove" transform="translate(218 657) scale(.9)"/>
+    <use href="#grove" transform="translate(274 674) scale(.68)"/>
+    <use href="#grove" transform="translate(329 687) scale(.5)"/>
+    <use href="#grove" transform="translate(376 697) scale(.39)"/>
+   </g>
+   <path fill="#213958" d="M0 633L71 653L141 679L213 688L292 708H0Z"/>
+   <g fill="#213958">
+    <use href="#grove" transform="translate(-22 654) scale(1.9)"/>
+    <use href="#grove" transform="translate(101 680) scale(1.04)"/>
+    <use href="#grove" transform="translate(178 692) scale(.72)"/>
+    <use href="#fir" transform="translate(238 701) scale(.36)"/>
+   </g>
+   <path fill="#302f58" d="M1600 618L1476 673L1386 691L1323 708H1600Z"/>
+   <g fill="#302f58" transform="translate(1600) scale(-1 1)">
+    <use href="#grove" transform="translate(-16 659) scale(1.8)"/>
+    <use href="#fir" transform="translate(82 660) scale(1.93)"/>
+    <use href="#grove" transform="translate(122 685) scale(1.07)"/>
+    <use href="#grove" transform="translate(203 697) scale(.56)"/>
+   </g>
+  </g>
+  <g id="blades"><path d="M0 0L-7 -14L3 -5L4 -24L9 -4L19 -15L14 0Z"/></g>
+  <g id="flower">
+   <path fill="#76b7ae" d="M0 0L-4 -29L2 -10L13 -16L3 0Z"/>
+   <path fill="#ffe3c5" d="M-4 -29L-12 -34L-7 -37L-3 -33L0 -39L4 -35Z"/>
+  </g>
+  <g id="tuft">
+   <use href="#blades" x="-12"/><use href="#flower" x="21"/>
+   <use href="#flower" transform="translate(41 3) scale(.68)"/>
+   <use href="#blades" transform="translate(60 3) scale(.5)"/>
+  </g>
+ </defs>
+
+ <!-- A warm opening between two cool mountain faces. -->
+ <path fill="url(#sky)" d="M0 0H1600V710H0Z"/>
+ <ellipse fill="url(#mint)" cx="210" cy="343" rx="625" ry="369"/>
+ <ellipse fill="url(#lilac)" cx="1440" cy="394" rx="566" ry="326"/>
+ <ellipse fill="url(#peach)" cx="771" cy="696" rx="499" ry="157"/>
+ <g fill="#fff6db" opacity=".87">
+  <use href="#spark" x="150" y="175"/><use href="#spark" x="433" y="240"/>
+  <use href="#spark" x="633" y="90"/><use href="#spark" x="950" y="284"/>
+  <use href="#spark" x="1326" y="162"/><use href="#spark" x="1537" y="69"/>
+  <use href="#spark" x="726" y="362"/><use href="#spark" x="273" y="432"/>
+ </g>
+ <path fill="#bc9dbd" d="M0 560L349 576L447 556L576 620L623 610L801 687L993 611L1033 625L1237 526L1600 584V710H0Z"/>
+ <path fill="url(#ridge)" d="M0 558L114 497L164 520L257 457L363 538L414 520L535 622L740 710H0ZM1600 567L1494 502L1440 529L1320 480L1182 579L1148 557L932 710H1600Z"/>
+ <path fill="#545d91" d="M0 565L114 497L55 581L164 520L257 457L196 565L281 536L414 520L316 614L140 665L0 616Z"/>
+ <path fill="#655a91" d="M1320 480L1440 529L1494 502L1600 567V638L1403 624L1339 553L1253 594Z"/>
+ <path fill="#cfd3e8" d="M58 527L114 497L164 520L106 512ZM139 544L163 520L257 457L230 505L207 510L172 541L183 520ZM348 567L414 520L388 554L375 552Z"/>
+ <path fill="#fff0de" d="M257 457L363 538L293 503L297 519L264 493L230 505ZM414 520L475 571L428 547L409 548L388 554Z"/>
+ <path fill="#ffebdc" d="M1204 563L1320 480L1291 528L1279 516L1242 553L1246 539ZM1071 612L1148 557L1182 579L1152 575L1125 594L1129 582ZM1440 529L1494 502L1477 529L1471 521Z"/>
+ <path fill="#c8bcde" d="M1320 480L1440 529L1377 514L1395 535L1330 500L1329 517L1310 505L1291 528ZM1494 502L1558 541L1500 522L1477 529Z"/>
+ <path fill="#7277a6" d="M0 533L239 621L383 580L611 676L731 703H0ZM1600 558L1362 619L1269 600L1056 679L866 703H1600Z"/>
+ <path fill="#505987" d="M0 535L147 598L325 629L457 661L563 687L676 703H0ZM1600 558L1449 603L1382 614L1238 652L1170 657L1071 685L942 703H1600Z"/>
+ <g fill="#555f8c">
+  <use href="#grove" transform="translate(437 673) scale(.49)"/>
+  <use href="#grove" transform="translate(482 682) scale(.53)"/>
+  <use href="#grove" transform="translate(523 690) scale(.4)"/>
+  <use href="#grove" transform="translate(553 696) scale(.27)"/>
+  <use href="#grove" transform="translate(1153 677) scale(-.58 .58)"/>
+  <use href="#grove" transform="translate(1102 687) scale(-.41 .41)"/>
+  <use href="#grove" transform="translate(1064 696) scale(-.34 .34)"/>
+ </g>
+ <!-- Still water reflects the two banks at a compressed vertical scale. -->
+ <path fill="url(#water)" d="M0 702H1600V1000H0Z"/>
+ <ellipse fill="url(#mint)" cx="355" cy="783" rx="440" ry="93"/>
+ <ellipse fill="url(#lilac)" cx="1308" cy="790" rx="455" ry="101"/>
+ <use href="#forests" opacity=".39" transform="translate(0 1048) scale(1 -.49)"/>
+ <use href="#forests"/>
+ <path fill="#fff2dc" opacity=".66" d="M202 709H609L330 712ZM472 720H708L531 723ZM1194 710H1482L1318 712ZM978 721H1255L1180 724ZM280 750H486L366 753ZM1268 761H1453L1337 764Z"/>
+ <path fill="#e1fdf3" opacity=".52" d="M6 742H162L144 744ZM173 769H357L205 772ZM336 783H423L358 785ZM444 735H535L499 737ZM48 809H223L132 812ZM1170 743H1290L1191 745ZM1420 785H1568L1500 788ZM1207 795H1373L1237 798ZM1401 833H1529L1487 835Z"/>
+ <!-- Wildflower headland. Its crest stays just above the actors' feet at y=810. -->
+ <g id="meadow">
+ <path fill="url(#rim)" d="M0 909L391 840L670 785Q792 767 949 787L1245 832L1600 906V1000H0Z"/>
+ <path fill="url(#grass)" d="M0 911L391 843L670 788Q792 770 949 790L1245 836L1600 910V1000H0Z"/>
+ <path fill="url(#bank)" d="M0 911L391 843L670 788L543 828L1114 857L949 790L1245 836L1600 910V1000H0Z"/>
+ <path fill="#213b55" opacity=".6" d="M0 973L298 900L580 856L790 872L590 888L1094 867L1253 892L1600 931V1000H0Z"/>
+ <g fill="#447c82">
+  <use href="#tuft" transform="translate(192 885) scale(.75)"/>
+  <use href="#blades" transform="translate(327 857) scale(.81)"/>
+  <use href="#tuft" transform="translate(467 837) scale(.55)"/>
+  <use href="#blades" transform="translate(544 821) scale(.6)"/>
+  <use href="#blades" transform="translate(1086 814) scale(.58)"/>
+  <use href="#tuft" transform="translate(1150 828) scale(-.68 .68)"/>
+  <use href="#blades" x="1350" y="862"/>
+  <use href="#tuft" transform="translate(1492 904) scale(.79)"/>
+ </g>
+ <g fill="#274860">
+  <use href="#tuft" transform="translate(42 937) scale(1.5)"/>
+  <use href="#blades" transform="translate(152 908) scale(1.12)"/>
+  <use href="#tuft" x="324" y="907"/>
+  <use href="#tuft" transform="translate(1250 906) scale(-.9 .9)"/>
+  <use href="#tuft" transform="translate(1395 939) scale(-1.38 1.38)"/>
+  <use href="#blades" transform="translate(1561 935) scale(1.6)"/>
+ </g>
+ </g>
+</svg>

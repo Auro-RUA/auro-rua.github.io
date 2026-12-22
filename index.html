@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#04050c">
+<title>AuroRUA — A generalist robot-use agent</title>
+<meta name="description" content="How complementary tools and reflective fine-tuning help a robot-use agent transfer from a simulated arm to real robots.">
+<link rel="stylesheet" href="styles.css?v=49">
+<link rel="stylesheet" href="night.css?v=46">
+<link rel="icon" href="mark.svg?v=43">
+<script defer src="rover.js"></script>
+<script defer src="night.js?v=46"></script>
+<script defer src="turns.js"></script>
+<script defer src="comparisons.js?v=46"></script>
+<script defer src="site.js?v=50"></script>
+<script defer src="slides.js"></script>
+<script defer src="flow.js?v=46"></script>
+<script defer src="motion.js"></script>
+<script defer src="pose.js?v=46"></script>
+</head>
+<body>
+<a class="skip" href="#overview">Skip navigation</a>
+<div id="top"><section class="cover title-first" data-landscape="valley" aria-label="AuroRUA introduction">
+<div class="night" aria-hidden="true">
+<div class="polar-light"></div><div id="fireflies"></div>
+<div id="story"></div>
+</div>
+<button id="wish" type="button" aria-label="Catch the star"></button>
+<div id="speech" class="shown">
+<svg aria-hidden="true" viewBox="0 0 48 48">
+ <path d="M8 22H40V38L25 44L8 38Z" fill="#353451"/>
+ <circle cx="24" cy="28" r="13" fill="#ffceac"/>
+ <path stroke="#332745" stroke-width="3" stroke-linecap="round" d="M18 29v1m12-1v1"/>
+ <path fill="#a6b3d3" d="M6 23Q9 -6 33 9Q40 14 42 23Z"/>
+ <path fill="#fafffd" d="M3 19Q18 15 44 19V25Q24 21 3 25Z"/>
+ <circle fill="#fff" cx="16" cy="6" r="5"/>
+ <path fill="#58bfb4" d="M10 38Q25 44 38 38L37 44Q25 48 11 44Z"/>
+</svg><span class="speaker">:</span><span id="request">“I want that star!”</span>
+</div>
+<div id="tools" role="log" aria-live="polite" aria-label="Robot">
+<div id="tool-lines"></div>
+</div>
+<template id="robot-turn">
+<div class="turn">
+ <div class="thought">
+  <svg aria-hidden="true" viewBox="0 0 48 48">
+   <path d="M21 22h6v13h-6z" fill="#a5aec3"/>
+   <path d="M10 45V33H38V45Z" fill="#eaf2fa" stroke="#7886af"/>
+   <path d="M12 36h24" stroke="#444e6a" stroke-width="3"/>
+   <g fill="#edf4f5">
+    <path d="M23 7Q24 3 19 4L9 7C-6 12 4 33 16 26Q24 21 23 7Z"/>
+    <path d="M25 7Q24 3 29 4L39 7C54 12 44 33 32 26Q24 21 25 7Z"/>
+   </g>
+   <g fill="#292e51"><circle cx="13" cy="15" r="7.7"/><circle cx="35" cy="15" r="7.7"/></g>
+   <g fill="white"><circle cx="11" cy="12" r="2"/><circle cx="33" cy="12" r="2"/></g>
+  </svg><span class="speaker">:</span><span class="reason"></span>
+ </div>
+ <code hidden><b></b>(<span></span>)</code>
+</div>
+</template>
+<template id="resources">
+<div class="resources" aria-label="Project resources" role="group">
+ <a data-resource="paper"><svg viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5z M14 3v6h5M8 13h8M8 17h5"/></svg>arXiv</a>
+ <a data-resource="code"><svg viewBox="0 0 24 24"><path d="M7 7l-5 5 5 5M17 7l5 5-5 5M14 4l-4 16"/></svg>Code</a>
+ <a data-resource="model"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 10v1m8-1v1m-8 3q4 5 8 0"/></svg>Hugging Face</a>
+ <a data-resource="data"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3.5"/><path d="M4 6v12a8 3.5 0 0 0 16 0V6M4 12a8 3.5 0 0 0 16 0"/></svg>Dataset</a>
+</div>
+</template>
+<div class="title-stack">
+<div class="cover-copy">
+<div class="wordmark">AuroRUA</div>
+<p>A generalist robot-use agent built with a <span style="white-space:nowrap">proper</span> harness and effective <span style="white-space:nowrap">self-training.</span></p>
+</div>
+<div id="intro-brand">
+<div class="affiliations">
+<a href="https://www.ntu.edu.sg/" target="_blank" rel="noopener noreferrer"><span class="ntu"><img src="media/ntu.png" alt="Nanyang Technological University Singapore"><img src="media/ntu.png" alt=""></span></a>
+<a href="https://mmlab-ntu.github.io/" target="_blank" rel="noopener noreferrer"><img class="mmlab" src="media/mmlab.png" alt="MMLab@NTU"></a>
+<a href="https://www.acerobotics.com/en/" target="_blank" rel="noopener noreferrer"><img src="media/ace.svg" alt="ACE Robotics"></a>
+</div>
+</div>
+</div>
+<a href="#overview" class="enter">Skip intro</a>
+<button id="replay-story" type="button" hidden>Replay</button>
+</section></div>
+<div id="shell">
+<header>
+<a class="brand" href="#top"><img src="mark.svg?v=43" alt="">AuroRUA</a>
+<button id="menu" aria-controls="nav" aria-expanded="false">Contents <span>+</span></button>
+<nav id="nav" aria-label="Contents">
+<a href="#overview" aria-current="location">Overview</a>
+<a href="#robots">1 Real-world robots</a>
+<a class="sub real" href="#bimanual">1.1 Bimanual tasks</a>
+<a class="sub real" href="#single">1.2 Single-arm tasks</a>
+<a href="#method">2 Methodology</a>
+<a href="#reft" class="sub methodology">2.1 ReF²T</a>
+<a href="#harness" class="sub methodology">2.2 Harness</a>
+<a href="#performance">3 Performance</a>
+<a href="#recovery" class="sub results">3.1 Error recovery</a>
+<a href="#benchmarks" class="sub results">3.2 Benchmarks</a>
+</nav>
+</header>
+<main>
+<section id="overview">
+<div class="overview-title">
+<h1><img src="mark.svg?v=43" alt="">AuroRUA</h1>
+<button type="button" id="replay-inline" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg>Replay</button>
+</div>
+<p class="statement">A generalist robot-use agent built with a <a href="#harness"><span style="white-space:nowrap">proper</span> harness</a> and <a href="#reft">effective <span style="white-space:nowrap">self-training.</span></a></p>
+<div class="screen" id="hero">
+<div class="picture">
+<video playsinline muted loop preload="metadata" poster="media/overview.jpg?v=43" src="media/overview.mp4?v=49" aria-label="AuroRUA overview with a short opening. From simulation to real-world robots, methodology and performance."></video>
+<input class="seek" type="range" min="0" max="1000" value="0" aria-label="Seek in video">
+</div>
+<p class="mobile-caption" aria-live="off"></p>
+<div class="controls">
+<button class="toggle" aria-label="Play"></button><span class="time"></span>
+<button class="expand" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M3 9V3H9 M15 3H21V9 M21 15V21H15 M9 21H3V15" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+</div>
+</div>
+</section>
+<section id="robots" class="chapter">
+<h2><span class="secno">1</span> Generalizing to real-world robots</h2>
+<p class="intro">Trained on one <strong>simulated Franka</strong> arm, AuroRUA controls one or two real <strong>AgileX Piper</strong> arms.</p>
+<article id="bimanual" class="reveal">
+<h3><span class="secno">1.1</span> Bimanual tasks</h3>
+<p class="intro">Without bimanual training, AuroRUA coordinates two real arms to hand off a cup or lift a basket together.</p>
+</article>
+<article id="single" class="reveal">
+<h3><span class="secno">1.2</span> Single-arm tasks</h3>
+<p class="intro">These tasks test semantic reasoning, precise motion and long-horizon planning.</p>
+</article>
+<template id="task-player">
+<div class="tasks" role="group"></div>
+<p class="task-detail" aria-live="polite"></p>
+<div class="examples">
+ <div class="mini"></div>
+ <div class="log">
+  <div class="log-title"><span>Tool calls</span><span class="call-number"></span></div>
+  <div class="calls" aria-label="Key turns"></div>
+ </div>
+</div>
+<div class="task-controls rail">
+ <input class="seek" type="range" aria-label="Seek by frame" min="0" max="1" value="0">
+</div>
+</template>
+</section>
+<section id="method" class="chapter">
+<h2><span class="secno">2</span> Methodology</h2>
+<p class="intro">AuroRUA combines <strong>effective self-training</strong> with a <strong>proper harness</strong>.</p>
+<article id="reft" class="reveal">
+<h3><span class="secno">2.1</span> Reflective fine-tuning (ReF²T)</h3>
+<p class="intro">ReF<sup>2</sup>T guides the agent on both <strong style="white-space:nowrap">where to explore</strong>, by resuming exploration from the turn at the root of the failure, and <strong style="white-space:nowrap">how to explore</strong>, by leveraging reflections from an audit agent to discover more promising solutions.</p>
+<div class="sequence">
+<figure class="flow-stage">
+<div class="figure-window"><div class="flow-art"><canvas id="flow" aria-describedby="flow-caption" width="3000" height="828" role="img" aria-label="A failed rollout yields simulator states, tool calls and video frames. The audit agent identifies Turn 8 as the critical turn. The simulator restores the state saved before that turn. A reflection guides the agent to keep the gripper closed until the carton is over the tray. Three replays start from that state. Only successful replays are used for training, with the reflection removed."></canvas>
+<svg class="context-strip" hidden viewBox="0 0 138 289" aria-hidden="true"></svg>
+<div class="flow-focus" aria-hidden="true"></div>
+<div class="flow-source" hidden aria-hidden="true"></div>
+</div></div>
+<figcaption class="flow-caption" id="flow-caption"></figcaption>
+</figure>
+<div class="rail">
+<button class="toggle"></button>
+<button class="prev" aria-label="Previous step" title="Previous step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+<button class="next" aria-label="Next step" title="Next step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+<input type="range" min="0" max="3520" value="0" class="seek" id="scrub" aria-label="Seek through Figure 2"><span class="clock"></span><button class="speed" aria-label="Playback speed">0.7×</button><button class="zoom" aria-label="Magnify Figure 2" title="Magnify Figure 2" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.75"/><path d="M15 15l6 6M7 10h6"/><path class="plus" d="M10 7v6"/></svg></button><button class="enlarge" aria-label="Full screen animation"></button></div>
+</div>
+</article>
+<article id="harness">
+<h3><span class="secno">2.2</span> Harness with a complementary toolset</h3>
+<p class="intro"><span id="tool-purpose">Our harness is simple to learn and offers alternative tools for <strong>perception and execution</strong> in challenging tasks.</span> During data collection, random tool dropout encourages the teacher to try alternative tools.</p>
+<div class="tool-matrix" aria-label="Nine tool demonstrations"></div>
+<details id="tool-details">
+<summary>Explore individual tools</summary>
+<section class="module reveal" id="perception">
+<h4>Perception</h4>
+<div id="sensor-buttons" aria-label="Perception tools"></div><p class="sense-note"></p>
+<div class="sense"><video playsinline muted preload="none" aria-label="Perception tool demonstration"></video><div class="rail"><button class="toggle"></button><input class="seek" type="range" min="0" max="1000" value="0" aria-label="Seek perception example"><span class="clock"></span><button class="speed" aria-label="Playback speed">1×</button><button class="enlarge" aria-label="Full screen demonstration"></button></div></div>
+</section>
+<section class="module reveal" id="execution">
+<h4>Execution</h4>
+<p>Each inset shows how the gripper moves during a real robot trial.</p>
+<div class="trio"></div>
+</section>
+<section id="auxiliary" class="module reveal">
+<h4>Auxiliary</h4>
+<div id="aux-buttons" aria-label="Auxiliary tools"></div>
+<div id="orientation" class="pose-layout">
+<div class="space">
+ <img src="media/block-front.jpg" alt="The real gripper holds a green block beside the basket rim." width="720" height="720">
+ <canvas width="1000" height="760" aria-label="Illustration of the gripper’s approach direction relative to the robot base"></canvas>
+ <button class="toggle"></button>
+</div>
+<div class="pose-notes">
+ <code>describe_pose()</code>
+ <p>At turn 19 the gripper holds the green block just outside the basket. The tool reads the wrist orientation and reports which way the fingers point.</p>
+ <div class="readout"></div>
+ <p class="pose-caption"></p>
+ <label for="angle">Illustrated tilt from vertical</label><input type="range" min="0" max="60" value="30" step="0.1" id="angle">
+ <div class="pose-btns"><button id="measured">Recorded pose</button><button id="down">Point down</button></div>
+</div>
+</div>
+<div id="crop-demo" class="pose-layout" hidden>
+ <div class="space">
+  <img src="media/block-front.jpg" alt="Zoom into the green block between the gripper fingers" width="720" height="720">
+  <div class="crop-box"></div><span class="cue"></span><button class="toggle"></button>
+ </div>
+ <div class="pose-notes">
+  <code>crop_zoom(bbox=[60, 300, 300, 540], scale=3)</code>
+  <p>Magnify the gap between the fingers and the basket rim. The box uses row and column coordinates from the original camera image.</p>
+  <div class="readout">source     720 × 720 px
+crop       240 × 240 px
+output     720 × 720 px</div>
+  <div class="pose-btns"><button>Full frame</button><button>3× crop</button></div>
+ </div>
+</div>
+<div id="camera-demo" class="pose-layout" hidden>
+ <div class="space">
+  <img src="media/block-front.jpg" alt="Front camera" width="720" height="720">
+  <img src="media/block-wrist.jpg" alt="Wrist camera" width="720" height="720">
+  <div class="crosshair"></div><span class="cue"></span><button class="toggle"></button>
+ </div>
+ <div class="pose-notes">
+  <code></code>
+  <p>Read the calibration for each camera. The crosshair marks its principal point, where the optical axis meets the image plane.</p>
+  <div class="readout"></div>
+  <div class="pose-btns"><button>Front camera</button><button>Wrist camera</button></div>
+ </div>
+</div>
+</section>
+</details>
+</article>
+
+</section>
+<section id="performance" class="chapter">
+<h2><span class="secno">3</span> Performance</h2>
+<article id="recovery">
+<h3><span class="secno">3.1</span> Recovering from unseen errors</h3>
+<p class="intro">These errors never occurred in simulation training. On real robots, AuroRUA uses tool feedback to decide what to change before retrying.</p>
+<div class="recoveries"></div>
+</article>
+<article id="benchmarks">
+<h3><span class="secno">3.2</span> Benchmarks</h3>
+<div id="bench" aria-label="Choose benchmark"></div>
+<div class="chart" aria-live="polite"><div class="axis">Task success rate</div><div id="bars"></div><p class="small" id="note"></p></div>
+<div id="comparisons" role="region" aria-label="Benchmark demonstrations">
+ <div class="film-window">
+  <div class="film-row"></div>
+ </div>
+ <div class="film-foot">
+  <p class="source"></p>
+  <div class="film-nav">
+   <button aria-label="Previous clip">←</button>
+   <button class="toggle"></button>
+   <button aria-label="Next clip">→</button>
+  </div>
+ </div>
+</div>
+<template id="trial">
+ <figure class="trial">
+  <p class="prompt"><b>Task:</b> <span></span></p>
+  <video muted loop playsinline preload="none"></video>
+  <div class="rail">
+   <button class="toggle"></button>
+   <input type="range" min="0" max="1000" value="0" class="seek">
+   <span class="clock"></span>
+  </div>
+  <figcaption>
+   <div><strong>AuroRUA</strong><span class="record"></span></div>
+   <div><strong>PEAR</strong><span class="record"></span></div>
+  </figcaption>
+  <p class="problem" hidden role="alert">This pair could not load.</p>
+ </figure>
+</template>
+</article>
+<footer><a class="brand" href="#top"><img src="mark.svg?v=43" width="34" height="30" alt="">AuroRUA</a><a href="#top">Back to top</a></footer>
+</section>
+</main>
+</div>
+</body></html>
