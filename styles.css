@@ -398,6 +398,7 @@ header{transition:opacity .28s}
 .trial .record{display:block;font-size:1rem;color:var(--mute);font-variant-numeric:tabular-nums}
 .film-foot,.film-nav{display:flex;align-items:center;gap:10px}
 .film-foot{justify-content:space-between;margin-top:20px;border-top:1px solid var(--line);padding-top:12px}
+.film-foot:has(.source[hidden]){justify-content:flex-end}
 .film-foot .source{font-size:.98rem;line-height:1.42;color:var(--mute)}
 .film-nav button{width:36px;height:36px;border-radius:50%;background:var(--wash);color:var(--pine);font-size:1.25rem}
 .film-nav button:hover{color:var(--accent);background:var(--selection)}
@@ -415,7 +416,6 @@ header{transition:opacity .28s}
 body{background:linear-gradient(115deg,#f0fbf6,#fbfafc 49%,#f5f0fd) fixed}
 .chapter :is(h2,h3){display:flex;align-items:flex-start;gap:.36em}
 .secno{flex:none;font-variant-numeric:tabular-nums}
-#shell h2:before{content:"";width:1.3em;height:4px;flex:none;margin-top:calc(.62em - 2px);background:var(--aurora)}
 #performance #recovery{margin-top:28px}
 #benchmarks #bench{margin-top:8px}
 #recovery h3{margin-bottom:0}

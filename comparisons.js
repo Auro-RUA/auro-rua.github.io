@@ -25,10 +25,10 @@ function createComparisons(root,showChart){
   )
  ];
  const notes=[
-  'LIBERO-PRO · Same initial state, 10 trials per task.',
-  'ManiSkill3 · Same seed and variant, 30 trials per task.',
-  'Single arm · Five trials per task, with different object positions.',
-  'Bimanual · Three selected trials per task.'
+  '',
+  'ManiSkill3 · Same seed and variant, 30 trials per task. PEAR shows saved observations.',
+  'Single arm · Five trials per task, with different object positions. Clips are sped up independently.',
+  'Bimanual · Three selected trials per task. Clips are sped up independently.'
  ];
  const row=root.querySelector('.film-row'), viewport=row.parentElement;
  const nav=root.querySelector('.film-nav'), [prev,motion,next]=nav.children;
@@ -188,7 +188,9 @@ function createComparisons(root,showChart){
   row.style.transform='';
   clips=sets[i].map(pair);
   row.replaceChildren(...clips.map(c=>c.el));
-  root.querySelector('.source').textContent=notes[i]+(i<2?' PEAR shows saved observations.':' Clips are sped up independently.');
+  const source=root.querySelector('.source');
+  source.textContent=notes[i];
+  source.hidden=!notes[i];
   showChart(i);measure();refresh();
  };
 }

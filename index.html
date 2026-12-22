@@ -6,13 +6,13 @@
 <meta name="theme-color" content="#04050c">
 <title>AuroRUA — A generalist robot-use agent</title>
 <meta name="description" content="How complementary tools and reflective fine-tuning help a robot-use agent transfer from a simulated arm to real robots.">
-<link rel="stylesheet" href="styles.css?v=52">
+<link rel="stylesheet" href="styles.css?v=54">
 <link rel="stylesheet" href="night.css?v=46">
 <link rel="icon" href="mark.svg?v=43">
 <script defer src="rover.js"></script>
 <script defer src="night.js?v=46"></script>
 <script defer src="turns.js"></script>
-<script defer src="comparisons.js?v=46"></script>
+<script defer src="comparisons.js?v=53"></script>
 <script defer src="site.js?v=52"></script>
 <script defer src="slides.js"></script>
 <script defer src="flow.js?v=46"></script>
@@ -150,6 +150,7 @@
 <p class="intro">AuroRUA combines <strong>effective self-training</strong> with a <strong>proper harness</strong>.</p>
 <article id="reft" class="reveal">
 <h3><span class="secno">2.1</span> Reflective fine-tuning (ReF²T)</h3>
+<p class="intro">We first fine-tune the agent on demonstration trajectories from a teacher model. Learning from its own rollouts is crucial for further improvement.</p>
 <p class="intro">ReF<sup>2</sup>T guides the agent on both <strong style="white-space:nowrap">where to explore</strong>, by resuming exploration from the turn at the root of the failure, and <strong style="white-space:nowrap">how to explore</strong>, by leveraging reflections from an audit agent to discover more promising solutions.</p>
 <div class="sequence">
 <figure class="flow-stage">
@@ -237,7 +238,7 @@ output     720 × 720 px</div>
 <h2><span class="secno">3</span> Performance</h2>
 <article id="recovery">
 <h3><span class="secno">3.1</span> Recovering from unseen errors</h3>
-<p class="intro">These errors never occurred in simulation training. On real robots, AuroRUA uses tool feedback to decide what to change before retrying.</p>
+<p class="intro">On real robots, AuroRUA encounters tool-use errors unseen in simulation training, such as incomplete depth maps, unreachable motions, and conflicts between the two arms. It uses tool feedback to decide what to change before retrying.</p>
 <div class="recoveries"></div>
 </article>
 <article id="benchmarks">
