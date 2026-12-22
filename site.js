@@ -230,16 +230,16 @@ function formatCall({tool,args}){
  code.append(')');
  return code;
 }
-// Use recorded turn IDs so the video and tool call slow down together.
+// Each slower turn highlights one exact phrase from the recorded explanation.
 const keyTurnSeconds=3;
 const keyTurns={
- plant:[29,32,37],      // deepen the grasp, test it, lower into the basket
- pen:[27,41,51],        // test lift, regrasp the tilted marker, recenter
- stack:[12,17,18],      // grasp below the cap, align, lower with clearance
- cube:[15,25,39],       // clear the stack, use the wrist view, restack
- waypoint:[17,21,85],   // detour, straighten the wrist, correct a rim placement
- handoff:[22,28,29],    // set down in the middle, withdraw left, approach right
- lift:[15,32,36]        // correct the left grasp, align the right arm, lift
+ plant:{29:'deeper side grasp',32:'test lift',37:'lower it gently'},
+ pen:{27:'short test lift',41:'regrasp',51:'shift the held marker'},
+ stack:{12:'just below the cap',17:'above the box',18:'below the grasp'},
+ cube:{15:'clear area',25:'wrist camera',39:'just above the yellow top'},
+ waypoint:{17:'intermediate waypoint',21:'straighter wrist pose',85:'regrasp the bottle'},
+ handoff:{22:'lower the can',28:'withdraw the left arm',29:'retry the right arm’s approach'},
+ lift:{15:'shift slightly inward',32:'left arm holds the basket',36:'raise the basket together'}
 };
 // Both views use the same frame clock. Each switch retires the previous
 // video callbacks without affecting the other player's position or speed.
@@ -268,8 +268,9 @@ function taskPlayer(section,items){
  const [id,label,prompt]=items[i],list=turns[id];
  const fps=section==='#bimanual'?24:turnFps;
  const baseRate=1.25;
+ const phrases=keyTurns[id];
  const rates=list.map((row,i)=>{
-  if(!keyTurns[id]?.includes(row.turn)||i+1===list.length)return baseRate;
+  if(!phrases?.[row.turn]||i+1===list.length)return baseRate;
   const seconds=(list[i+1].frame-row.frame)/fps;
   return Math.min(baseRate,seconds/keyTurnSeconds);
  });
@@ -325,7 +326,14 @@ function taskPlayer(section,items){
   const label=document.createElement('span');label.textContent='Turn '+row.turn;
   button.dataset.start=row.frame;
   const note=document.createElement('em');
-  note.textContent=row.why;
+  const phrase=phrases?.[row.turn];
+  const start=phrase?row.why.indexOf(phrase):-1;
+  if(start<0)note.textContent=row.why;
+  else{
+   const keyword=document.createElement('b');
+   keyword.textContent=phrase;
+   note.append(row.why.slice(0,start),keyword,row.why.slice(start+phrase.length));
+  }
   button.append(label,note,formatCall(row));
   if(row.result){
    const feedback=document.createElement('strong');
