@@ -70,17 +70,17 @@
  }
  let currentLine,pulseStart,pulseEnd;
  function updateCaption(index){
-  const {line}=cues.findLast(c=>c.start<=index);
+  const {line}=cues[cueIndex(cues,c=>c.start<=index)];
   if(line!==currentLine){
    currentLine?.classList.remove('current');
    line.classList.add('current');currentLine=line;
   }
-  const token=exchanges.findLastIndex(start=>index>=start);
+  const token=cueIndex(exchanges,start=>index>=start);
   strip.toggleAttribute('hidden',token<0);
   tokens.forEach((g,i)=>g.toggleAttribute('hidden',i>token));
   const exchanging=token>=0&&index<22;
   source.hidden=!exchanging;
-  let [,color,rect]=regions.findLast(([start])=>start<=index);
+  let [,color,rect]=regions[cueIndex(regions,([start])=>start<=index)];
   if(exchanging){
    pulseStart=slides[exchanges[token]].at;
    pulseEnd=slides[exchanges[token+1]??22].at;
@@ -114,7 +114,7 @@
  let t=reduced?end:0,rate=.7,running=!reduced,visible=false,ready=false,frame=0,last=0;
  updateCaption(reduced?slides.length-1:0);
  let active=-1,opacity=-1;
- const indexAt=v=>slides.findLastIndex(s=>s.at<=v+.0001);
+ const indexAt=v=>cueIndex(slides,s=>s.at<=v+.0001);
  function paint(){
   if(!ready)return;
   const index=indexAt(t),s=slides[index];

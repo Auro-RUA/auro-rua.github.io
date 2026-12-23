@@ -228,7 +228,7 @@
   const single=(cover.clientWidth<=cover.clientHeight||cover.clientHeight<520);
   const offset=single?current.offsetTop:(code?.offsetTop||0);
   lines.style.height=(current.offsetTop+current.offsetHeight-offset)+'px';
-  lines.scrollTo({top:offset,behavior:smooth&&!single&&!compact.matches?'smooth':'instant'});
+  lines.scrollTo({top:offset,behavior:smooth&&!compact.matches?'smooth':'auto'});
  }
  let logWidth=0;
  new ResizeObserver(([entry])=>{
@@ -239,7 +239,7 @@
  document.fonts.ready.then(()=>followLog());
  let stage=-1;
  function caption(t){
-  const index=turns.findLastIndex(turn=>t>=turn.at);
+  const index=cueIndex(turns,turn=>t>=turn.at);
   const run=index>=0&&t>=turns[index].run;
   const cue=t>=9.42?8:2*(index+1)+Number(run);
   if(stage===cue)return;
@@ -332,7 +332,7 @@
    if(time>=end)finish();
   }
   // Reduced motion keeps the captions and uses still poses for each action.
-  draw(compact.matches&&playing?held.findLast(t=>t<=time):time);
+  draw(compact.matches&&playing?held[cueIndex(held,t=>t<=time)]:time);
   if(!compact.matches||playing)frame=requestAnimationFrame(tick);
  }
  function resume(){

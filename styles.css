@@ -443,3 +443,32 @@ body{background:linear-gradient(115deg,#f0fbf6,#fbfafc 49%,#f5f0fd) fixed}
 @media(max-width:900px){#nav.open{max-height:calc(100dvh - 52px);overflow:auto}}
 @media(max-width:465px){.controls{gap:6px;font-size:13px}}
 @media(max-width:360px){.controls{gap:4px;font-size:12px}}
+
+#sound{color:var(--pine);background:var(--wash);padding:7px 11px;border-radius:18px;white-space:nowrap}
+#sound[aria-pressed=true]{color:white;background:var(--pine)}
+#hero .mobile-caption{display:block;font-size:1.125rem;line-height:1.4;text-align:center;min-height:1.4em;margin-top:10px;color:var(--ink)}
+#hero:is(:fullscreen,.wide) .mobile-caption{color:#fff;padding-inline:10px;font-size:clamp(16px,2.5vw,30px)}
+#hero:is(:fullscreen,.wide) .picture{flex:1;min-height:0}
+@media(max-width:720px){#hero:not(:fullscreen):not(.wide) .mobile-caption{min-height:2.8em;font-size:1rem}}
+
+/* The overview timeline stays outside the image, including in full screen. */
+#hero .video-status,#hero .start-video{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#151529cc;color:white;border-radius:32px;padding:8px 16px;font-size:1rem}
+#hero .video-status{pointer-events:none}
+#hero .start-video{display:grid;place-items:center;width:62px;height:62px;padding:0}
+#hero .start-video svg{width:32px}
+#hero .controls{flex-wrap:nowrap;min-height:52px;gap:12px;padding-top:0}
+#hero .controls button{min-height:44px}
+#hero .toggle,#hero .expand{width:44px}
+#hero .toggle svg,#hero .expand svg{width:22px;height:22px}
+#hero .seek{--played:#8157ae;--track:#ddd8e8;--thick:6px;position:static;flex:1;min-width:0;height:44px;background-position:center;border:none;padding:0;cursor:pointer}
+#hero .seek::-webkit-slider-thumb{width:17px;height:17px;opacity:1;border-radius:50%;background:var(--played);border:2px solid white;box-shadow:0 0 0 1px #72529166}
+#hero .seek::-moz-range-thumb{width:13px;height:13px;opacity:1;border-radius:50%;background:var(--played);border:2px solid white;box-shadow:0 0 0 1px #72529166}
+#hero:is(:fullscreen,.wide) .seek{--track:#575663;--played:#c5a2fa}
+#hero .time{font-family:Jet,monospace;font-size:.875rem}
+@media(max-width:660px){
+ #hero .controls{display:grid;grid-template-columns:auto 1fr auto auto;gap:0 6px}
+ #hero .seek{grid-area:1/1/2/-1}
+ #hero .time{font-size:.8rem}
+ #hero #sound{padding:6px 9px}
+}
+#hero .controls button svg,#hero .start-video svg{pointer-events:none}

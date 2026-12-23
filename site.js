@@ -7,8 +7,11 @@ function setMenu(open){
 }
 menu.onclick=()=>setMenu(!nav.classList.contains('open'));
 document.addEventListener('click',e=>{if(!menu.contains(e.target))setMenu(false)});
-// Supply the public URLs here once each resource is released.
-const resourceURLs={paper:'https://arxiv.org/abs/2612.31345',code:'',model:'',data:''};
+const resourceURLs={
+ paper:'https://arxiv.org/abs/2612.31345',
+ code:'https://github.com/ruili3/auro-rua',
+ model:'https://huggingface.co/papers/2612.31345'
+};
 const resources=$('#resources').content.firstElementChild;
 for(const a of resources.querySelectorAll('a')){
  a.querySelector('svg').setAttribute('aria-hidden','true');
@@ -46,7 +49,7 @@ function locationMarker(){
  }
  const bounds=links.map(a=>$(a.hash).getBoundingClientRect().top);
  const end=scrollY+innerHeight>=document.documentElement.scrollHeight-4;
- const current=end?links.length-1:Math.max(0,bounds.findLastIndex(t=>t<=anchor));
+ const current=end?links.length-1:Math.max(0,cueIndex(bounds,t=>t<=anchor));
  nav.classList.toggle('robots',current>=1&&current<=3);
  nav.classList.toggle('results',links[current].matches('[href="#performance"],.results'));
  nav.classList.toggle('method',links[current].matches('[href="#method"],.methodology'));
@@ -106,26 +109,29 @@ function icon(btn,on,label){
 const hero=$('#hero'), movie=$('#hero video');
 const managed=new Map();
 function update(player){
- if(player.v.hasAttribute('src')&&player.on&&!player.stopped&&!document.hidden)player.v.play().catch(()=>{});
- else player.v.pause();
+ playWhenVisible(player.v,player.on&&!player.stopped&&!player.dragging);
 }
 const onscreen=new IntersectionObserver(entries=>entries.forEach(e=>{
  const p=managed.get(e.target);if(!p)return;
- p.on=e.intersectionRatio>=(e.target===hero ? .48 : .18); update(p);
-}),{threshold:[0,.18,.48]});
+ p.on=e.intersectionRatio>=.18; update(p);
+}),{threshold:[0,.18]});
 function control(box,v,btn,label){
  const p={v,stopped:reduced,on:false};
  managed.set(box,p);onscreen.observe(box);
- v.muted=true;
+ prepareVideo(v,v!==movie);
  if(reduced&&(box.closest('.examples')||box.matches('.sense')))v.preload='auto';
- btn.onclick=v.onclick=()=>{if(v.controls)return;p.stopped=!v.paused;p.on=true;update(p)};
+ btn.onclick=v.onclick=event=>{
+  if(v.controls)return;
+  if(event.currentTarget===v&&!v.paused&&pendingSound.has(v))return;
+  p.stopped=!v.paused;p.on=true;update(p);
+ };
  v.onplay=v.onpause=()=>icon(btn,!v.paused,label);
  icon(btn,false,label);
 }
 function mini(el,id,label,deferSource=false){
  const version=id==='retry-ik'?'?v=44':'';
  if(managed.has(el)){
-  managed.get(el).v.pause();onscreen.unobserve(el);
+  playWhenVisible(managed.get(el).v,false);onscreen.unobserve(el);
  }
  el.innerHTML='<video loop muted playsinline preload="none" poster="media/'+id+'.jpg'+version+'"></video><button class="toggle"></button>';
  const v=el.firstChild; v.setAttribute('aria-label',label);
@@ -173,37 +179,131 @@ const recoveries = [
   [9.25,"Retry","move_to · right","Retry the right arm’s approach to the cup."]
  ]]
 ];
-// On phones, repeat the active shot's main point below the film.
-const decisions=[
- [0,$('.statement').textContent],
- [1,'Trained on simulated LIBERO assets with a Franka arm'],
- [8,'AuroRUA controls one or two real AgileX Piper arms.'],
- [11,$('#bimanual .intro').textContent],
- [13.44,'The box is out of the left arm’s reach.'],
- [14.75,'The left arm sets the cup on the table.'],
- [17,'The left arm blocks the right arm’s path.'],
- [18.78,'The left arm pulls back to make room.'],
- [20.05,'The right arm picks up the cup.'],
- [23.19,'The right arm moves the cup over the box.'],
- [24.74,'The yogurt is in the box.'],
- [26,$('#single .intro').textContent],
- ...reftSteps.map(([at,title,body])=>[38+at*20/23,title+' — '+body]),
- [58,$('#tool-purpose').textContent],
- [68,'Missing depth at the cap. AuroRUA queries the bottle body instead.'],
- [73,'AuroRUA moves the target 4.5 cm closer and places the block in the basket.'],
- [78,'The left arm sets down the cup, then retracts so the right arm can approach.'],
- [85,'The main results use ReF²T after the first iteration.'],
- [90,'auro-rua.github.io']
-];
-const decisionText=$('.mobile-caption');
-movie.ontimeupdate=movie.onloadedmetadata=()=>{
- const caption=decisions.findLast(([at])=>at<=movie.currentTime)?.[1]||decisions[0][1];
- if(decisionText.textContent!==caption)decisionText.textContent=caption;
- seek.setAttribute('aria-valuetext',time(movie.currentTime)+' / '+time(movie.duration));
- track(seek,1000*movie.currentTime/movie.duration||0);
- $('.time').textContent=time(movie.currentTime)+' / '+time(movie.duration);
+const sound=$('#sound');
+function enableOverviewSound(event){
+ if(!event.isTrusted||sound.contains(event.target)||!pendingSound.has(movie))return;
+ pendingSound.delete(movie);
+ movie.muted=false;
+ update(managed.get(hero));
+}
+document.addEventListener('click',enableOverviewSound);
+sound.onclick=()=>{
+ pendingSound.delete(movie);
+ movie.muted=!movie.muted;
+ if(!movie.muted&&movie.paused){
+  const player=managed.get(hero);
+  player.stopped=false;player.on=true;update(player);
+ }
 };
-seek.oninput=()=>{if(movie.duration)movie.currentTime=movie.duration*seek.value/1000};
+movie.onvolumechange=()=>{
+ sound.setAttribute('aria-pressed',String(!movie.muted));
+ sound.textContent=movie.muted?'Sound off':'Sound on';
+};
+// Use the recorded narration timings on the local soundtrack preview.
+const decisions=[[0.40000000000000036, "We trained AuroRUA in simulation,", 2.6750000000000007], [2.6750000000000007, "using one Franka arm and objects from LIBERO.", 6.196999999999999], [7.913, "Without bimanual training,", 9.702000000000002], [9.702000000000002, "it coordinates two real arms.", 12.321000000000002], [12.321000000000002, "The left arm can’t reach the white box.", 14.84], [15.309999999999999, "So it sets the yogurt down,", 17.178], [17.178, "then pulls back to clear the way.", 19.254], [20.74, "The right arm takes over", 22.279], [22.279, "and places the cup in the box.", 24.348999999999997], [26.07, "With one arm, AuroRUA can identify objects", 29.022], [29.022, "from verbal descriptions.", 31.008000000000003], [31.008000000000003, "It can place and stack objects precisely.", 33.786], [34.206, "For longer tasks,", 35.474], [35.474, "it plans several moves ahead.", 37.592], [38.063, "Reflective fine-tuning starts with failed trials.", 41.409], [41.409, "An audit agent checks tool calls and video", 44.52], [44.52, "to find the turn that caused the failure.", 46.934], [47.435, "Restoring that state preserves earlier progress.", 50.531], [50.96, "A reflection guides the agent", 52.894], [52.894, "toward a different solution.", 54.687], [54.687, "Successful retries become new training examples.", 57.91], [58.343999999999994, "Our harness gives the agent several ways", 60.813], [60.813, "to see and act.", 62.054], [62.79900000000001, "It can measure depth, rotate its wrist,", 65.372], [65.372, "or zoom in for a closer look.", 67.583], [68.16, "When the cap has no depth reading,", 70.231], [70.231, "the agent checks the bottle instead.", 72.636], [73.205, "If a pose is out of reach,", 74.815], [74.815, "it aims four and a half centimeters closer.", 77.617], [78.198, "Here, the box is beyond the left arm’s reach.", 81.282], [81.701, "The left arm retracts", 83.067], [83.067, "to let the right arm through.", 84.709], [85.223, "AuroRUA performs well in both", 87.199], [87.199, "synthetic and real-world tasks.", 89.573], [90.552, "Scan the code to explore the project.", 93.09]];
+const decisionText=$('.mobile-caption');
+const overviewPlayer=managed.get(hero);
+// A quick tap after scrubbing can end without a synthesized click on touchscreens.
+// Use the release gesture directly and ignore only its duplicate mouse click.
+let touchButton=null;
+let handledTap=null;
+hero.addEventListener('pointerdown',e=>{
+ if(!e.isPrimary)return;
+ handledTap=null;
+ touchButton=e.pointerType==='touch'&&e.target.closest('button')?{target:e.target.closest('button'),x:e.clientX,y:e.clientY}:null;
+});
+hero.addEventListener('pointercancel',()=>{touchButton=null});
+hero.addEventListener('pointerup',e=>{
+ const tap=touchButton;
+ touchButton=null;
+ if(!e.isPrimary||!tap||Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>12)return;
+ handledTap=tap.target;
+ tap.target.click();
+ if(tap.target!==sound)enableOverviewSound(e);
+});
+hero.addEventListener('click',e=>{
+ if(e.isTrusted&&e.detail&&handledTap&&handledTap.contains(e.target)){
+  handledTap=null;
+  e.preventDefault();e.stopImmediatePropagation();
+ }
+},true);
+const statusLabel=hero.querySelector('.video-status');
+const startButton=hero.querySelector('.start-video');
+startButton.innerHTML=play;
+startButton.onclick=()=>hero.querySelector('.toggle').click();
+function showPlaybackState(){
+ const failed=!!movie.error;
+ const waiting=movie.readyState<3&&!failed&&!blockedVideos.has(movie)&&!overviewPlayer.stopped;
+ statusLabel.hidden=!waiting;
+ statusLabel.textContent='Loading video…';
+ startButton.hidden=waiting||!movie.paused||overviewPlayer.dragging;
+ if(!startButton.hidden)startButton.innerHTML=failed?'Retry':play;
+ startButton.setAttribute('aria-label',failed?'Retry video':'Play overview');
+}
+for(const event of ['playing','pause','waiting','canplay','playblocked','error','seeking','seeked']){
+ movie.addEventListener(event,showPlaybackState);
+}
+async function loadOverview(){
+ // On a host returning 200 for Range, the local blob makes every frame seekable.
+ const src=movie.dataset.src;
+ const url=await clipUrl(src,undefined,true);
+ movie.src=url||src;
+ movie.load();
+ update(overviewPlayer);
+}
+hero.querySelector('.toggle').addEventListener('click',()=>{
+ if(movie.error)loadOverview();
+});
+function paintTime(seconds){
+ const clock=time(seconds)+' / '+time(+seek.max);
+ seek.setAttribute('aria-valuetext',clock);
+ track(seek,seconds);
+ hero.querySelector('.time').textContent=clock;
+}
+let pendingSeek=null;
+movie.onloadedmetadata=()=>{
+ if(Number.isFinite(movie.duration))seek.max=movie.duration;
+ if(pendingSeek!==null){
+  movie.currentTime=pendingSeek;
+  pendingSeek=null;
+ }
+ syncOverview();
+};
+function syncOverview(){
+ if(overviewPlayer.dragging||pendingSeek!==null)return;
+ const cue=decisions[cueIndex(decisions,([at])=>at<=movie.currentTime)];
+ const caption=cue&&movie.currentTime<cue[2]?cue[1]:"";
+ if(decisionText.textContent!==caption){
+  decisionText.textContent=caption;
+  if(!reduced&&!movie.paused&&decisionText.offsetHeight){
+   decisionText.animate?.([{transform:'translateY(.4em)',opacity:.35},{transform:'translateY(0)',opacity:1}],{duration:220,easing:'ease-out'});
+  }
+ }
+ paintTime(movie.currentTime);
+}
+movie.ontimeupdate=movie.onseeked=syncOverview;
+function seekTo(seconds){
+ paintTime(seconds);
+ if(!movie.readyState){pendingSeek=seconds;return}
+ movie.currentTime=seconds;
+}
+seek.addEventListener('pointerdown',event=>{
+ if(!event.isPrimary||event.button!==0)return;
+ overviewPlayer.dragging=true;
+ update(overviewPlayer);
+});
+seek.oninput=()=>seekTo(+seek.value);
+function finishSeek(event){
+ if(!overviewPlayer.dragging)return;
+ if(event.type==='pointerup'&&!overviewPlayer.stopped)enableOverviewSound(event);
+ overviewPlayer.dragging=false;
+ update(overviewPlayer);
+ showPlaybackState();
+}
+window.addEventListener('pointerup',finishSeek);
+window.addEventListener('pointercancel',finishSeek);
+window.addEventListener('blur',finishSeek);
+loadOverview();
 $('.expand').onclick=async()=>{
  if(document.fullscreenElement)return document.exitFullscreen();
  if(hero.requestFullscreen){try{await hero.requestFullscreen();return}catch{}}
@@ -291,27 +391,17 @@ function taskPlayer(section,items){
  const v=box.querySelector('video'),player=managed.get(box);
  v.preload='auto';
  v.defaultPlaybackRate=v.playbackRate=baseRate;
- progress.max=list.at(-1).frame+1;
+ progress.max=list[list.length-1].frame+1;
  const number=document.createElement('span');
  number.className='single-time';box.append(number);
- let active=-1,callback=0,disposed=false,pending=null,objectUrl=null;
+ let active=-1,callback=0,lastFrame=0,disposed=false,pending=null,objectUrl=null;
  const request=new AbortController();
  const src='media/'+clip+'.mp4';
- // Some static hosts ignore byte ranges and seek every MP4 back to time
- // zero. Give each short task clip a local, seekable URL in the browser.
  async function loadClip(){
   box.setAttribute('aria-busy','true');
-  if(location.protocol!=='file:'){
-   try{
-    const response=await fetch(src,{signal:request.signal});
-    if(!response.ok)throw Error(response.status);
-    const blob=await response.blob();
-    if(disposed)return;
-    objectUrl=URL.createObjectURL(blob.type==='video/mp4'?blob:blob.slice(0,blob.size,'video/mp4'));
-   }catch{
-    if(disposed)return;
-   }
-  }
+  objectUrl=await clipUrl(src,request.signal);
+  if(disposed)return;
+  if(!objectUrl&&pending===null)v.preload='metadata';
   if(objectUrl)v.onerror=()=>{
    v.onerror=null;
    if(disposed)return;
@@ -346,13 +436,13 @@ function taskPlayer(section,items){
  function center(j,smooth){
   const b=buttons[j];
   const y=b.offsetTop-Math.max(0,(calls.clientHeight-b.offsetHeight)/2);
-  calls.scrollTo({top:y,behavior:smooth&&!reduced?'smooth':'instant'});
+  calls.scrollTo({top:y,behavior:smooth&&!reduced?'smooth':'auto'});
  }
  function show(seconds){
   if(disposed||!Number.isFinite(seconds))return;
   // The stream is CFR. Round the displayed frame's PTS to its integer index.
   const f=Math.max(0,Math.round(seconds*fps));
-  const j=list.findLastIndex(row=>row.frame<=f);
+  const j=cueIndex(list,row=>row.frame<=f);
   track(progress,f);
   if(j===active)return;
   const old=active;active=j;
@@ -367,7 +457,7 @@ function taskPlayer(section,items){
  function seekFrame(frame){
   if(disposed)return;
   player.stopped=true;
-  v.pause();
+  update(player);
   pending=frame;
   show(frame/fps);
   center(active,false);
@@ -389,25 +479,32 @@ function taskPlayer(section,items){
  };
  function presented(now,metadata){
   if(disposed)return;
+  lastFrame=now;
   if(!v.seeking&&pending===null&&!v.paused)show(metadata.mediaTime);
   callback=v.requestVideoFrameCallback(presented)
  }
+ function fallbackFrame(){
+  if(!disposed&&!v.seeking&&pending===null)show(Math.floor(v.currentTime*fps+.00001)/fps);
+ }
  function fallback(){
   if(disposed)return;
-  if(!v.seeking&&pending===null)show(Math.floor(v.currentTime*fps+.00001)/fps);
+  fallbackFrame();
   callback=requestAnimationFrame(fallback)
  }
- if(v.requestVideoFrameCallback)callback=v.requestVideoFrameCallback(presented);
- else callback=requestAnimationFrame(fallback);
+ if(v.requestVideoFrameCallback){
+  callback=v.requestVideoFrameCallback(presented);
+  // Some mobile decoders keep time moving while frame callbacks stall.
+  v.ontimeupdate=()=>{if(!v.paused&&performance.now()-lastFrame>300)fallbackFrame()};
+ }else callback=requestAnimationFrame(fallback);
  progress.oninput=()=>seekFrame(Number(progress.value));
  const resize=new ResizeObserver(()=>{if(active>=0)center(active,false)});
  resize.observe(calls);
  drop=()=>{
   disposed=true;resize.disconnect();
   request.abort();
-  v.onloadedmetadata=v.onloadeddata=v.onseeked=v.onerror=null;
+  v.ontimeupdate=v.onloadedmetadata=v.onloadeddata=v.onseeked=v.onerror=null;
   // Retire the reader before releasing its URL on rapid tab changes.
-  v.onerror=null;v.pause();v.removeAttribute('src');v.load();
+  v.onerror=null;playWhenVisible(v,false);v.removeAttribute('src');v.load();
   if(objectUrl)setTimeout(()=>URL.revokeObjectURL(objectUrl),500);
   if(v.cancelVideoFrameCallback)v.cancelVideoFrameCallback(callback);else cancelAnimationFrame(callback)
  };
@@ -423,6 +520,7 @@ taskPlayer('#single',[
  ['cube','Cubes'],['waypoint','Basket']
 ]);
 document.addEventListener('visibilitychange',()=>managed.forEach(update));
+addEventListener('pageshow',()=>managed.forEach(update));
 function tutorial(selector,label){
  const box=$(selector),v=box.querySelector('video'),r=box.querySelector('input'),clock=box.querySelector('.clock');
  control(box,v,box.querySelector('.toggle'),label);
@@ -537,7 +635,7 @@ for(const [id,title,duration,steps] of recoveries){
  const video=box.querySelector('video'),player=managed.get(box);
  video.preload='metadata';
  function jump(t){
-  player.stopped=true;video.pause();video.currentTime=t;
+  player.stopped=true;update(player);video.currentTime=t;
   show(t);
  }
  // Stack both handoff phases in one grid cell to reserve the taller height.
@@ -559,7 +657,7 @@ for(const [id,title,duration,steps] of recoveries){
  let active=-1;
  function show(t){
   rail.value=t;
-  const i=steps.findLastIndex(step=>step[0]<=t);
+  const i=cueIndex(steps,step=>step[0]<=t);
   if(active===i||i<0)return;
   active=i;
   const current=id==='handoff'&&t>=5?1:0;

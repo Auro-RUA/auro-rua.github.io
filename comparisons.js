@@ -48,7 +48,7 @@ function createComparisons(root,showChart){
   const path='media/pairs/'+id,clock=el.querySelector('.clock');
   const request=new AbortController();
   let url,started=false,stopped=reduced,pending=null;
-  video.poster=path+'.jpg';video.muted=true;
+  video.poster=path+'.jpg';prepareVideo(video);
   video.setAttribute('aria-label',prompt);
   seek.setAttribute('aria-label','Seek through '+prompt);
   function progress(){
@@ -60,22 +60,14 @@ function createComparisons(root,showChart){
    seek.setAttribute('aria-valuetext',clock.textContent);
   }
   function sync(){
-   if(!visible||document.hidden||stopped)video.pause();
-   else if(video.hasAttribute('src'))video.play().catch(()=>{});
+   playWhenVisible(video,visible&&!stopped);
   }
   // Small local URLs keep seeking independent of the host's range support.
   async function load(){
    if(started)return;
    started=true;
-   if(location.protocol!=='file:'){
-    try{
-     const res=await fetch(path+'.mp4',{signal:request.signal});
-     if(!res.ok)throw Error(res.status);
-     const blob=await res.blob();
-     if(request.signal.aborted)return;
-     url=URL.createObjectURL(blob.slice(0,blob.size,'video/mp4'));
-    }catch{if(request.signal.aborted)return}
-   }
+   url=await clipUrl(path+'.mp4',request.signal);
+   if(request.signal.aborted)return;
    video.onerror=()=>{
     if(video.src===url){video.src=path+'.mp4';sync()}
     else el.querySelector('.problem').hidden=false;
@@ -102,12 +94,12 @@ function createComparisons(root,showChart){
   };
   seek.onchange=()=>{reveal(el)};
   seek.oninput=()=>{
-   stopped=true;video.pause();
+   stopped=true;sync();
    pending=video.duration*seek.value/1000;
    video.currentTime=pending;progress();
   };
   function dispose(){
-   request.abort();video.onerror=null;video.pause();video.removeAttribute('src');video.load();
+   request.abort();video.onerror=null;playWhenVisible(video,false);video.removeAttribute('src');video.load();
    if(url)URL.revokeObjectURL(url);
   }
   return {el,video,sync,load,dispose};
@@ -155,6 +147,7 @@ function createComparisons(root,showChart){
  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;refresh()}).observe(viewport);
  new ResizeObserver(measure).observe(viewport);
  document.addEventListener('visibilitychange',refresh);
+ window.addEventListener('pageshow',refresh);
  viewport.onpointerenter=e=>{if(e.pointerType==='mouse'){hover=true;scrollState()}};
  viewport.onpointerleave=()=>{hover=false;scrollState()};
  viewport.onfocusin=e=>{
