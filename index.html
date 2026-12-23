@@ -153,8 +153,8 @@
 <p class="intro">AuroRUA combines <strong>effective self-training</strong> with a <strong>proper harness</strong>.</p>
 <article id="reft" class="reveal">
 <h3><span class="secno">2.1</span> Reflective fine-tuning (ReF²T)</h3>
-<p class="intro">We first fine-tune the agent on demonstration trajectories from a teacher model. Learning from its own rollouts is crucial for further improvement.</p>
-<p class="intro">ReF<sup>2</sup>T guides the agent on both <strong style="white-space:nowrap">where to explore</strong>, by resuming exploration from the turn at the root of the failure, and <strong style="white-space:nowrap">how to explore</strong>, by leveraging reflections from an audit agent to discover more promising solutions.</p>
+<p class="intro">We first fine-tune the agent on teacher demonstrations. We then introduce ReF<sup>2</sup>T, a self-training method that helps it learn from mistakes in its own rollouts.</p>
+<p class="intro">ReF<sup>2</sup>T guides the agent on <strong style="white-space:nowrap">where to explore</strong> by resuming each failed rollout at the turn that caused the failure, and <strong style="white-space:nowrap">how to explore</strong> by using an audit agent’s reflection to suggest a more promising approach. Successful recoveries become new training examples.</p>
 <div class="sequence">
 <figure class="flow-stage">
 <div class="figure-window"><div class="flow-art"><canvas id="flow" aria-describedby="flow-caption" width="3000" height="828" role="img" aria-label="A failed rollout yields simulator states, tool calls and video frames. The audit agent identifies Turn 8 as the critical turn. The simulator restores the state saved before that turn. A reflection guides the agent to keep the gripper closed until the carton is over the tray. Three replays start from that state. Only successful replays are used for training, with the reflection removed."></canvas>
